@@ -39,9 +39,11 @@ class PortfolioPage:
         return self.driver.find_elements(*self.CARDS_CASE)
 
     def filtrar(self, categoria):
-        botao = self.driver.find_element(By.CSS_SELECTOR, f"[data-testid='filtro-{categoria}']")
-        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", botao)
-        botao.click()
+        seletor = (By.CSS_SELECTOR, f"[data-testid='filtro-{categoria}']")
+        botao = self.driver.find_element(*seletor)
+        # O site usa rolagem suave; "instant" evita clicar enquanto a página ainda está rolando
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", botao)
+        self.espera.until(EC.element_to_be_clickable(seletor)).click()
         self.espera.until(lambda d: botao.get_attribute("aria-pressed") == "true")
 
     def clicar_link_menu(self, texto):
